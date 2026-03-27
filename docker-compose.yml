@@ -2,6 +2,7 @@ services:
   cluster-master:
     image: firasj/spark-docker-cluster
     container_name: cluster-master
+    platform: linux/amd64
     ports:
       - "8088:8088"
       - "4040:4040"
@@ -18,35 +19,35 @@ services:
     hostname: cluster-master
     tty: true
     working_dir: /app
-    # You can comment the entrypoint to run the script manually inside the container
-    entrypoint: 
-      - bash
-      - /app/app.sh
-    
+    command: /app/keep-alive.sh
+
   cluster-slave-1:
     image: firasj/spark-docker-cluster
     container_name: cluster-slave-1
+    platform: linux/amd64
     networks:
       - spark-cluster
     hostname: cluster-slave-1
     tty: true
-  # cluster-slave-2:
-  #   image: firasj/spark-docker-cluster
-  #   container_name: cluster-slave-2
-  #   networks:
-  #     - spark-cluster
-  #   depends_on:
-  #     - cluster-slave-1
-  #   hostname: cluster-slave-2
-  #   tty: true
+    command: >
+      bash -c "
+        service ssh start &&
+        tail -f /dev/null
+      "
+
   cassandra-server:
-    image: cassandra
+    image: cassandra:latest
     container_name: cassandra-server
+    platform: linux/arm64
     ports:
-      - "7000:7000"
+      - "9042:9042"
     networks:
       - spark-cluster
-    
+    environment:
+      - CASSANDRA_CLUSTER_NAME=TestCluster
+      - CASSANDRA_NUM_TOKENS=256
+      - CASSANDRA_RPC_ADDRESS=0.0.0.0
+      - CASSANDRA_BROADCAST_ADDRESS=cassandra-server
 
 networks:
   spark-cluster:

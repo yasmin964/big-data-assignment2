@@ -1,13 +1,10 @@
 #!/bin/bash
-echo "This script will include commands to search for documents given the query using Spark RDD"
+# search.sh - Run BM25 search
 
+if [ $# -eq 0 ]; then
+    echo "Usage: ./search.sh 'your search query'"
+    echo "Example: ./search.sh 'dogs and cats'"
+    exit 1
+fi
 
-source .venv/bin/activate
-
-# Python of the driver (/app/.venv/bin/python)
-export PYSPARK_DRIVER_PYTHON=$(which python) 
-
-# Python of the excutor (./.venv/bin/python)
-export PYSPARK_PYTHON=./.venv/bin/python
-
-spark-submit --master yarn --archives /app/.venv.tar.gz#.venv query.py  $1
+python3 /app/search.py "$@"
