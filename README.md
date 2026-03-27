@@ -1,4 +1,3 @@
-```markdown
 # Big Data Assignment 2: Simple Search Engine using Hadoop MapReduce
 
 ## Overview
